@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#17251f">
+<title>The Arena — Multiplayer</title>
+<style>
+:root{--bg:#101713;--panel:#1a241e;--panel2:#222e27;--line:#34443a;--text:#f2f5ef;--muted:#aab8ad;--accent:#c4d6a7;--ink:#172018;--gold:#e8c879}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#24372b 0,#101713 58%);color:var(--text);font:16px/1.5 system-ui,sans-serif;min-height:100vh}.wrap{max-width:850px;margin:auto;padding:18px 14px 45px}.hero{text-align:center;padding:30px 16px;border:1px solid #50634f;border-radius:22px;background:linear-gradient(135deg,#172b20,#40563b);margin-bottom:16px}.eyebrow{font-size:.7rem;letter-spacing:.25em;color:#d2dfc2;font-weight:800}.hero h1{font-size:clamp(2.5rem,10vw,4rem);line-height:1;margin:10px 0}.hero p{margin:0;color:#e0e9d9}.panel{background:linear-gradient(145deg,#1c2921,#17211b);border:1px solid var(--line);border-radius:16px;padding:17px;margin:12px 0}.muted{color:var(--muted)}.small{font-size:.88rem}.input{width:100%;padding:12px;border:1px solid #45564a;border-radius:10px;background:#111a14;color:var(--text);margin:5px 0 11px}.input::placeholder{color:#829187}label{font-size:.9rem;font-weight:650}.btn{border:0;border-radius:11px;padding:12px 15px;font-weight:750;cursor:pointer}.primary{background:var(--accent);color:var(--ink)}.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.btn:disabled{opacity:.45;cursor:not-allowed}.row{display:flex;gap:9px;flex-wrap:wrap}.row>*{flex:1}.hidden{display:none!important}.tag{display:inline-block;background:#344633;color:#dce9ce;border-radius:99px;padding:4px 9px;font-size:.73rem;font-weight:800;letter-spacing:.08em}.code{font-size:2.5rem;letter-spacing:.24em;font-weight:900;text-align:center;color:var(--gold);padding:8px}.player{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.player:last-child{border:0}.choice{display:block;width:100%;text-align:left;background:#202e24;border:1px solid #435346;color:var(--text);padding:14px;border-radius:11px;margin:8px 0;cursor:pointer}.choice b{display:block}.choice span{font-size:.84rem;color:var(--muted)}.choice:disabled{opacity:.5}.notice{padding:12px;border-radius:11px;background:#303a29;margin-top:10px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#111a14;border:1px solid var(--line);border-radius:12px;text-align:center;padding:10px}.stat strong{display:block;font-size:1.5rem}.stat small{color:var(--muted);letter-spacing:.1em}.history{padding:8px 0;border-bottom:1px solid var(--line);font-size:.88rem}.error{color:#ffb6a9}.good{color:#b9dda9}.footer{text-align:center;color:var(--muted);font-size:.78rem;margin-top:22px}button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}@media(max-width:520px){.wrap{padding:10px}.panel{padding:14px}.row{flex-direction:column}.code{font-size:2.1rem}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="hero"><div class="eyebrow">MULTIPLAYER SURVIVAL GAME</div><h1>THE ARENA</h1><p>One party. Up to 24 players. Every player has their own screen.</p></header>
+
+<section id="home">
+ <div class="panel"><h2>Create a party</h2><p class="muted small">You'll be the host and a player in your own game.</p>
+  <label>Your name</label><input id="hostName" class="input" maxlength="20" placeholder="Enter your name">
+  <div class="row"><div><label>Height (cm)</label><input id="hostHeight" class="input" type="number" min="1" max="250" placeholder="Optional"></div><div><label>Weight (kg)</label><input id="hostWeight" class="input" type="number" min="1" max="300" placeholder="Optional"></div></div>
+  <button id="create" class="btn primary" style="width:100%">CREATE PARTY</button>
+ </div>
+ <div class="panel"><h2>Join a party</h2><p class="muted small">Enter the four-digit code from your host.</p>
+  <label>Party code</label><input id="joinCode" class="input" inputmode="numeric" maxlength="4" placeholder="e.g. 4827">
+  <label>Your name</label><input id="joinName" class="input" maxlength="20" placeholder="Enter your name">
+  <div class="row"><div><label>Height (cm)</label><input id="joinHeight" class="input" type="number" min="1" max="250" placeholder="Optional"></div><div><label>Weight (kg)</label><input id="joinWeight" class="input" type="number" min="1" max="300" placeholder="Optional"></div></div>
+  <button id="join" class="btn secondary" style="width:100%">JOIN PARTY</button>
+ </div>
+ <p id="homeMessage" class="small muted" aria-live="polite">Connecting to the game server…</p>
+</section>
+
+<section id="lobby" class="hidden">
+ <div class="panel"><span class="tag">PARTY LOBBY</span><h2>Share this code</h2><div id="partyCode" class="code">----</div><p class="muted small" style="text-align:center">Give this four-digit code to your friends so they can join from their own devices.</p>
+  <div class="row"><button id="copyCode" class="btn secondary">COPY CODE</button><button id="leave" class="btn secondary">LEAVE PARTY</button></div>
+ </div>
+ <div class="panel"><div class="row" style="align-items:center"><h2 style="margin:0">Players</h2><span id="playerCount" class="tag">0 / 24</span></div><div id="lobbyPlayers"></div><p id="lobbyHint" class="muted small"></p><button id="startGame" class="btn primary" style="width:100%">START GAME</button></div>
+</section>
+
+<section id="game" class="hidden">
+ <div class="stats"><div class="stat"><small>ALIVE</small><strong id="alive">0</strong></div><div class="stat"><small>ROUND</small><strong id="round">1</strong></div><div class="stat"><small>YOUR STATUS</small><strong id="status">—</strong></div></div>
+ <div class="panel"><span class="tag">YOUR PLAYER</span><h2 id="myName" style="margin:9px 0 2px"></h2><p id="myStats" class="muted small"></p><p id="myLocation" class="small"></p></div>
+ <div id="waiting" class="panel hidden"><h2>You're all caught up!</h2><p class="muted">Waiting for the other players to make their choices. Your screen will update when it's your turn or an encounter needs your decision.</p></div>
+ <div id="movePanel" class="panel hidden"><h2>Where do you want to go?</h2><p class="muted small">Choose your next location. Other players may choose the same place.</p>
+  <button class="choice" data-place="Woods"><b>🌲 Head towards the woods</b><span>Look for a quiet hiding place.</span></button>
+  <button class="choice" data-place="Central supply area"><b>🎒 Search the central supply area</b><span>Look for useful supplies; others may be there.</span></button>
+  <button class="choice" data-place="Rocky shelter"><b>🪨 Find somewhere to hide</b><span>Look for shelter and rest.</span></button>
+  <button class="choice" data-place="Water source"><b>💧 Search for water</b><span>Find a water source.</span></button>
+  <button class="choice" data-place="Open fields"><b>🧭 Explore the open fields</b><span>Discover a new route.</span></button>
+ </div>
+ <div id="encounterPanel" class="panel hidden"><span class="tag">PLAYER ENCOUNTER</span><h2>You've spotted another player!</h2><p id="encounterText" class="muted"></p><p class="small">Choose your response. The other player will make their own choice on their device.</p>
+  <button class="choice" data-action="fight"><b>⚔️ Challenge them to a contest</b><span>A fictional, non-graphic game contest.</span></button>
+  <button class="choice" data-action="run"><b>🏃 Try to run away</b><span>Attempt to escape.</span></button>
+  <button class="choice" data-action="peace"><b>🤝 Try to negotiate</b><span>Try to avoid a confrontation.</span></button>
+ </div>
+ <div id="myResult" class="panel hidden"><span class="tag">YOUR OUTCOME</span><h2 id="resultTitle"></h2><p id="resultDetail" class="muted small"></p></div>
+ <div class="panel"><h3>Party leaderboard</h3><div id="board"></div></div>
+ <div class="panel"><h3>Event history</h3><div id="events"></div></div>
+ <div id="hostControls" class="panel hidden"><span class="tag">HOST CONTROLS</span><h3>Game settings</h3><label class="setting"><input id="weather" type="checkbox" checked> Natural events and weather</label><label class="setting"><input id="loot" type="checkbox" checked> Random supplies</label><button id="saveSettings" class="btn secondary">SAVE SETTINGS</button><p class="muted small">The host can end the game for everyone.</p><button id="endGame" class="btn secondary">END GAME</button></div>
+</section>
+<section id="winner" class="panel hidden" style="text-align:center;padding:30px"><div style="font-size:3rem">🏆</div><span class="tag">ARENA CHAMPION</span><h2>VICTORY!</h2><h3 id="winnerName"></h3><p class="muted">The party game has finished.</p><button id="backHome" class="btn primary" style="width:100%">BACK TO HOME</button></section>
+<div class="footer">THE ARENA · Multiplayer party game · Fictional, non-graphic gameplay</div>
+</main>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);const socket=io();let me=null,room=null,isHost=false,lastState=null;
+const show=(id)=>$(id).classList.remove('hidden'),hide=(id)=>$(id).classList.add('hidden');
+function msg(t,bad=false){$('homeMessage').textContent=t;$('homeMessage').className='small '+(bad?'error':'muted')}
+function profile(prefix){return {name:$(prefix+'Name').value.trim(),height:$(prefix+'Height').value,weight:$(prefix+'Weight').value}}
+function valid(p){return p.name&&(!p.height||(p.height>=1&&p.height<=250))&&(!p.weight||(p.weight>=1&&p.weight<=300))}
+$('create').onclick=()=>{const p=profile('host');if(!valid(p)){msg('Enter a name and check your optional measurements.',true);return}socket.emit('createParty',p)};
+$('join').onclick=()=>{const p=profile('join');const code=$('joinCode').value.trim();if(!/^\d{4}$/.test(code)||!valid(p)){msg('Enter a four-digit code, a name and valid optional measurements.',true);return}socket.emit('joinParty',{code,...p})};
+socket.on('connect',()=>msg('Connected. Create a party or join with a code.'));
+socket.on('disconnect',()=>msg('Connection lost. Trying to reconnect…',true));
+socket.on('errorMessage',m=>msg(m,true));
+socket.on('partyCreated',d=>{me=d.playerId;room=d.code;isHost=true;enterLobby()});
+socket.on('partyJoined',d=>{me=d.playerId;room=d.code;isHost=false;enterLobby()});
+function enterLobby(){hide('home');hide('game');hide('winner');show('lobby');$('partyCode').textContent=room;renderLobby(lastState)}
+$('copyCode').onclick=async()=>{try{await navigator.clipboard.writeText(room);$('copyCode').textContent='COPIED!'}catch{$('copyCode').textContent='CODE: '+room}};
+$('leave').onclick=()=>{socket.emit('leaveParty');location.reload()};
+$('startGame').onclick=()=>socket.emit('startGame');
+$('saveSettings').onclick=()=>socket.emit('updateSettings',{weather:$('weather').checked,loot:$('loot').checked});
+$('endGame').onclick=()=>socket.emit('endGame');
+$('backHome').onclick=()=>location.reload();
+$('startGame').disabled=true;
+function renderLobby(s){if(!s)return;$('partyCode').textContent=s.code;$('playerCount').textContent=s.players.length+' / 24';$('lobbyPlayers').innerHTML=s.players.map(p=>`<div class="player"><span>${esc(p.name)} ${p.id===s.hostId?'👑':''}</span><span class="muted small">${p.connected?'Connected':'Reconnecting'}</span></div>`).join('');$('lobbyHint').textContent=s.players.length<2?'Waiting for at least 2 players.':'Everyone is ready. The host can start the game.';$('startGame').disabled=!isHost||s.players.length<2||s.status!=='lobby';$('startGame').textContent=isHost?'START GAME':'Waiting for host to start…'}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+socket.on('partyState',s=>{lastState=s;if(s.status==='lobby'){if(!$('lobby').classList.contains('hidden'))renderLobby(s);return}if(s.status==='game')renderGame(s);if(s.status==='finished')renderWinner(s)});
+function renderGame(s){hide('home');hide('lobby');hide('winner');show('game');$('alive').textContent=s.players.filter(p=>p.alive).length;$('round').textContent=s.round;const p=s.players.find(x=>x.id===me);if(!p){$('myName').textContent='Rejoining…';return}$('myName').textContent=p.name;$('myStats').textContent=`Energy: ${p.energy} · Supplies: ${p.supplies} · Height: ${p.height||'N/A'} cm · Weight: ${p.weight||'N/A'} kg`;$('myLocation').textContent='Location: '+p.location;$('status').textContent=p.alive?'ALIVE':'OUT';$('board').innerHTML=s.players.slice().sort((a,b)=>Number(b.alive)-Number(a.alive)||b.points-a.points).map((x,i)=>`<div class="player"><span>${i+1}. ${esc(x.name)} ${x.alive?'🟢':'⚪'}</span><strong>${x.alive?x.energy+' energy':'Out'} · ${x.points} pts</strong></div>`).join('');$('events').innerHTML=s.history.length?s.history.slice().reverse().map(x=>`<div class="history">${esc(x)}</div>`).join(''):'No events yet.';
+ $('hostControls').classList.toggle('hidden',!isHost);if(isHost){$('weather').checked=s.settings.weather;$('loot').checked=s.settings.loot}
+ hide('movePanel');hide('encounterPanel');hide('waiting');hide('myResult');
+ if(!p.alive){$('status').textContent='OUT';show('waiting');$('waiting').querySelector('h2').textContent='You are out of the game';$('waiting').querySelector('p').textContent='Watch the party leaderboard while the remaining players continue.';return}
+ const encounter=s.encounters.find(e=>e.players.includes(me)&&!e.choices[me]);
+ if(encounter){show('encounterPanel');const other=s.players.find(x=>x.id===encounter.players.find(id=>id!==me));$('encounterText').textContent=`You have encountered ${other?.name||'another player'} at ${encounter.location}. Make your choice privately.`;return}
+ if(s.currentTurn===me&&s.turnState==='choosing'){show('movePanel');return}
+ if(p.result){show('myResult');$('resultTitle').textContent=p.result.title;$('resultDetail').textContent=p.result.detail}
+ show('waiting');$('waiting').querySelector('h2').textContent=p.result?'Choice recorded!':'Waiting for your turn';$('waiting').querySelector('p').textContent=p.result?'Your screen will update when the next round begins or an encounter needs your decision.':'Other players are taking their turns. Your own decision will appear here when it is your turn.';
+}
+document.querySelectorAll('[data-place]').forEach(b=>b.onclick=()=>socket.emit('chooseLocation',{place:b.dataset.place}));
+document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-action]').forEach(x=>x.disabled=true);socket.emit('encounterChoice',{action:b.dataset.action})});
+function renderWinner(s){hide('home');hide('lobby');hide('game');show('winner');$('winnerName').textContent=s.winnerName||'No winner this time!'}
+socket.on('gameError',m=>{alert(m);document.querySelectorAll('[data-action]').forEach(x=>x.disabled=false)});
+socket.on('reconnectInfo',d=>{if(d.playerId){me=d.playerId;room=d.code;isHost=d.isHost}});
+})();
+</script></body></html>
